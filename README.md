@@ -107,8 +107,3 @@ gcloud run deploy aether-os \
 4. **Forge**: Once documents are loaded, click "Initialize Evaluation Phase" to generate a quiz.
 5. **Evaluate**: Answer questions in the **Simulation Arena**.
 6. **Purge**: Use the **Settings** (gear icon) to wipe the system memory.
-
----
-
-## 📜 License
-MIT
