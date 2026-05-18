@@ -17,7 +17,7 @@ from app.core.schemas import (
     HintRequest, HintResponse,
     IngestResponse, ChatRequest, ChatResponse,
 )
-from app.core.embeddings import list_docs, get_doc_info, count_vectors
+from app.core.embeddings import list_docs, get_doc_info, count_vectors, purge_all
 from app.agents.ingest_agent import run_ingest
 from app.agents.forge_agent import run_forge
 from app.agents.oracle_agent import run_oracle
@@ -61,6 +61,13 @@ async def system_status():
         "uptime": "99.99%",
         "neural_load": f"{random.randint(5, 15)}%",
     }
+
+
+@app.post("/api/system/purge")
+async def system_purge():
+    """Wipe all knowledge cores and reset the system."""
+    purge_all()
+    return {"status": "PURGE_COMPLETE"}
 
 
 # ── INGEST ──────────────────────────────────────────────────────────────────

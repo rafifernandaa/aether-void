@@ -421,26 +421,6 @@ html, body {
 .ping-active { animation: ping-glow 1.5s ease-out; }
 
 /* ── TOAST ───────────────────────────────────────────────────────────────── */
-...
-<!-- PURGE CONFIRMATION OVERLAY -->
-<div class="overlay" id="purgeOverlay">
-  <div class="report-card" style="border-color: #ef4444; max-width: 400px; max-height: auto;">
-    <div class="panel-title tracking-widest-2" style="font-size: 10px; color: #ef4444;">System_Maintenance // PURGE</div>
-    
-    <div style="text-align: center; margin: 24px 0;">
-      <i data-lucide="alert-octagon" style="width: 48px; height: 48px; color: #ef4444; margin-bottom: 16px;"></i>
-      <div style="font-size: 14px; color: #fff; margin-bottom: 8px;">Irreversible Data Deletion</div>
-      <div style="font-size: 10px; color: var(--text-dim); line-height: 1.6;">
-        You are about to purge all neural knowledge cores and evaluation history. This action will destabilize the current link. Proceed?
-      </div>
-    </div>
-
-    <div class="report-actions">
-      <button class="btn-primary" onclick="executePurge()" style="background: #ef4444; color: #fff; border: none;">CONFIRM_PURGE</button>
-      <button class="btn-secondary" onclick="$('purgeOverlay').classList.remove('show')" style="border: 0.5px solid var(--border-thin);">ABORT_MAINTENANCE</button>
-    </div>
-  </div>
-</div>
 .toast {
   position: fixed; bottom: 32px; right: 32px; padding: 12px 20px; background: var(--void-black);
   border: 0.5px solid var(--border-thin); font-family: var(--font-mono); font-size: 10px; color: var(--void-accent-blue);
@@ -705,6 +685,26 @@ html, body {
         </div>
       </div>
 
+    </div>
+  </div>
+</div>
+
+<!-- PURGE CONFIRMATION OVERLAY -->
+<div class="overlay" id="purgeOverlay">
+  <div class="report-card" style="border-color: #ef4444; max-width: 400px; max-height: auto;">
+    <div class="panel-title tracking-widest-2" style="font-size: 10px; color: #ef4444;">System_Maintenance // PURGE</div>
+    
+    <div style="text-align: center; margin: 24px 0;">
+      <i data-lucide="alert-octagon" style="width: 48px; height: 48px; color: #ef4444; margin-bottom: 16px;"></i>
+      <div style="font-size: 14px; color: #fff; margin-bottom: 8px;">Irreversible Data Deletion</div>
+      <div style="font-size: 10px; color: var(--text-dim); line-height: 1.6;">
+        You are about to purge all neural knowledge cores and evaluation history. This action will destabilize the current link. Proceed?
+      </div>
+    </div>
+
+    <div class="report-actions">
+      <button class="btn-primary" onclick="executePurge()" style="background: #ef4444; color: #fff; border: none;">CONFIRM_PURGE</button>
+      <button class="btn-secondary" onclick="$('purgeOverlay').classList.remove('show')" style="border: 0.5px solid var(--border-thin);">ABORT_MAINTENANCE</button>
     </div>
   </div>
 </div>
@@ -1579,12 +1579,20 @@ function purgeSystem() {
   lucide.createIcons();
 }
 
-function executePurge() {
-  S.docs = []; S.selectedDocs = []; S.history = []; S.chatHistory = []; S.chunkLookup = {};
-  renderDocs(); updateStatus();
-  $('purgeOverlay').classList.remove('show');
-  toast('SYSTEM_PURGE_COMPLETE', 'error');
-  switchTab('simulation');
+async function executePurge() {
+  try {
+    await API('/api/system/purge', { method: 'POST' });
+    S.docs = []; S.selectedDocs = []; S.history = []; S.chatHistory = []; S.chunkLookup = {};
+    const chatArea = $('chatArea').querySelector('.chat-area');
+    if (chatArea) chatArea.innerHTML = '';
+    renderDocs(); updateStatus();
+    $('purgeOverlay').classList.remove('show');
+    toast('SYSTEM_PURGE_COMPLETE', 'error');
+    switchTab('simulation');
+  } catch (err) {
+    console.error(err);
+    toast('PURGE_FAILED: ' + err.message, 'error');
+  }
 }
 
 function setSideNav(el, targetPanel) {

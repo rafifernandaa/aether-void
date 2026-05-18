@@ -153,3 +153,17 @@ def list_docs() -> List[Dict[str, Any]]:
 
 def count_vectors() -> int:
     return _collection.count()
+
+
+def purge_all():
+    """Clear all documents and vectors from the system."""
+    global _doc_registry
+    # Delete all items from the collection
+    if _collection.count() > 0:
+        # Fetch all IDs and delete them
+        results = _collection.get()
+        if results and results['ids']:
+            _collection.delete(ids=results['ids'])
+    
+    # Clear the registry
+    _doc_registry.clear()
