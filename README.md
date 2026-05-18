@@ -21,6 +21,31 @@ AETHER_OS is an enterprise-grade knowledge training agent powered by Gemini 2.0.
 
 ---
 
+## 📁 Directory Structure
+
+```text
+aether-os/
+├── app/
+│   ├── agents/          # AI logic (Ingest, Forge, Oracle, Chat)
+│   │   ├── forge_agent.py   # MCQ generation logic
+│   │   ├── ingest_agent.py  # Document processing pipeline
+│   │   ├── neural_chat.py   # RAG chat agent
+│   │   └── oracle_agent.py  # Hint & explanation logic
+│   ├── core/            # Shared services & configuration
+│   │   ├── chunker.py       # Document parsing and text splitting
+│   │   ├── embeddings.py    # Vector store (ChromaDB) & Gemini embeddings
+│   │   └── schemas.py       # Pydantic data models
+│   ├── static/          # Frontend assets
+│   │   └── index.html       # Main UI (Single-page app)
+│   └── main.py          # FastAPI application entry point
+├── .env.example         # Example environment variables
+├── Dockerfile           # Container configuration
+├── requirements.txt     # Python dependencies
+└── README.md            # This documentation
+```
+
+---
+
 ## 💻 Local Setup
 
 ### Prerequisites
